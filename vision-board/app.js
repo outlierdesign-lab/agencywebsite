@@ -76,7 +76,7 @@ function landing(){let resume=state.photos.length||state.goals.length;return `<s
 <figure class="friends"><div class="strip">${[15,4,8].map(i=>photoMarkup(samples[i])).join('')}</div><figcaption>(connection)</figcaption></figure>
 <figure class="camera"><div>${photoMarkup(samples[12])}</div><figcaption>(creativity)</figcaption></figure>
 <figure class="flowers">${photoMarkup(samples[14])}<figcaption>(growth)</figcaption></figure>
-<div class="intro"><span class="tag">[ the year ahead ]</span><h1>vision<br>board.</h1><p>Turn your ideas and photos into a vision board for ${state.year}.</p>
+<div class="intro"><span class="tag">[ the year ahead ]</span><h1>vision<br>board.</h1><p>Turn your photos into a daily reminder of your goals for ${state.year}.</p>
 <button class="primary" data-step="${resume&&state.photos.length?3:1}">${resume?'Continue my board':'Create my board'}</button></div></section>
 <div class="foot"><span>Free to use · No sign-up</span><span>Wallpaper & print</span></div>`}
 function bottom(back,content){return `<footer class="bottom"><button class="outline" data-step="${back}">Back</button><div class="bottomright">${content}</div></footer>`}
