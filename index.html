@@ -148,7 +148,12 @@
   }
   .work-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 3.5vw, 44px) clamp(20px, 2.4vw, 30px); }
   .work-card { display: block; }
-  .work-card .frame { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background: #fafafa; border: 1px solid var(--line); transition: border-color .3s; }
+  .work-card .frame img { transition: transform .55s var(--ease); }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .work-card:hover .frame img { transform: scale(1.015); }
+  }
+  .work-grid > .work-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .work-card .frame { aspect-ratio: 16 / 9; position: relative; overflow: hidden; background: #fafafa; border: 1px solid var(--line); transition: border-color .3s; }
   .work-card .frame .ph { position: absolute; inset: 0; border: none; filter: grayscale(1); transition: transform .9s var(--ease), filter .55s var(--ease); }
   .work-card:hover .frame { border-color: var(--ink); }
   .work-card:hover .frame .ph { transform: scale(1.03); filter: grayscale(0); }
@@ -307,7 +312,7 @@
     </div>
     <div class="work-grid" id="work-grid">
       <a href="work/agentcargo.html" class="work-card reveal">
-        <div class="frame"><div class="ph" data-label="" style="background:url('assets/images/agentcargo/thumb.jpg') center/cover no-repeat, repeating-linear-gradient(135deg,#f0f0f0 0 9px,#f7f7f7 9px 18px)"></div></div>
+        <div class="frame"><img src="assets/images/work/ac-cover.webp" alt="Agent Cargo · Truck on the highway" width="2200" height="1238" style="width:100%;height:auto" decoding="async" loading="lazy"></div>
         <div class="work-meta">
           <div class="meta-top">
             <div class="t">Agent Cargo</div>
@@ -320,9 +325,7 @@
         </div>
       </a>
       <a href="work/middlewarehq.html" class="work-card reveal" data-d="1">
-        <div class="frame">
-          <div class="ph" data-label="" style="background:url('assets/images/middleware/middleware-hero.png?v=2') center/cover no-repeat, repeating-linear-gradient(135deg,#f0f0f0 0 9px,#f7f7f7 9px 18px)"></div>
-        </div>
+        <div class="frame"><img src="assets/images/work/rm-1.webp" alt="Middleware · Project roadmap dashboard" width="2200" height="1238" style="width:100%;height:auto" decoding="async" loading="lazy"></div>
         <div class="work-meta">
           <div class="meta-top">
             <div class="t">Middleware</div>
@@ -335,22 +338,20 @@
         </div>
       </a>
       <a href="work/blend-app.html" class="work-card reveal">
-        <div class="frame"><div class="ph" data-label="" style="background:url('assets/images/blend/01-wordmark.png') center/cover no-repeat, repeating-linear-gradient(135deg,#f0f0f0 0 9px,#f7f7f7 9px 18px)"></div></div>
+        <div class="frame"><img src="assets/images/work/blend-1.webp" alt="Blend AI · App launch screen" width="2200" height="1238" style="width:100%;height:auto" decoding="async" loading="lazy"></div>
         <div class="work-meta">
           <div class="meta-top">
-            <div class="t">Blend</div>
+            <div class="t">Blend AI</div>
             <div class="work-tags">
               <span class="tag">Brand Identity</span>
               <span class="tag">App</span>
             </div>
           </div>
-          <div class="s">Relationship app</div>
+          <div class="s">Conversation starters for dates</div>
         </div>
       </a>
       <a href="work/brace.html" class="work-card reveal" data-d="1">
-        <div class="frame">
-          <div class="ph" data-label="" style="background:url('assets/images/brace/thumb.png') center/cover no-repeat, repeating-linear-gradient(135deg,#f0f0f0 0 9px,#f7f7f7 9px 18px)"></div>
-        </div>
+        <div class="frame"><img src="assets/images/work/brace-1-sm.webp" alt="Brace · Tennis court campaign" width="900" height="505" style="width:100%;height:auto" decoding="async" loading="lazy"></div>
         <div class="work-meta">
           <div class="meta-top">
             <div class="t">Brace</div>
@@ -358,7 +359,19 @@
               <span class="tag">Brand Identity</span>
             </div>
           </div>
-          <div class="s">Clothing brand</div>
+          <div class="s">Athleisure brand</div>
+        </div>
+      </a>
+      <a href="work/embrace.html" class="work-card reveal">
+        <div class="frame"><img src="assets/images/work/emb-1.webp" alt="Embrace · Campaign cover" width="2200" height="1238" style="width:100%;height:auto" decoding="async" loading="lazy"></div>
+        <div class="work-meta">
+          <div class="meta-top">
+            <div class="t">Embrace</div>
+            <div class="work-tags">
+              <span class="tag">Brand Identity</span>
+            </div>
+          </div>
+          <div class="s">Contemporary comfort wear</div>
         </div>
       </a>
     </div>
