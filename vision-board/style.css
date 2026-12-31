@@ -328,3 +328,10 @@ summary{cursor:pointer;padding:12px 0}
 .titlePosition{display:flex;align-items:center;gap:14px;font-size:14px;margin:4px 0}
 .editor .titlePosition #titleShift{flex:1;min-width:0;width:auto;accent-color:var(--blue);height:36px;cursor:ew-resize;border:none;padding:0;background:transparent}
 .titlePosition button{padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+
+.purchase{width:min(92vw,460px);padding:clamp(24px,6vw,38px);line-height:1.42}
+.purchase h2{line-height:1;max-width:9em;padding-right:24px}
+.purchase .terms,.purchase [role=status]{font-size:14px;margin-top:16px}
+.purchase .primary{width:100%;margin-top:16px}
+.purchase .recheck{width:100%;font-size:14px;text-decoration:underline;padding:14px 0 0}
+.purchase [hidden]{display:none}

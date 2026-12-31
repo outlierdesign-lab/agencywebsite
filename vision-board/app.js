@@ -1,3 +1,4 @@
+import {unlock} from './checkout.js';
 import {mobileKind,saveImagePanel} from './save-image.js';
 const device=mobileKind(navigator);
 import {createLibrary} from './matches.js';
@@ -78,7 +79,7 @@ function landing(){let resume=state.photos.length||state.goals.length;return `<s
 <figure class="flowers">${photoMarkup(samples[14])}<figcaption>(growth)</figcaption></figure>
 <div class="intro"><span class="tag">[ the year ahead ]</span><h1>vision<br>board.</h1><p>Turn your photos into a daily reminder of your goals for ${state.year}.</p>
 <button class="primary" data-step="${resume&&state.photos.length?3:1}">${resume?'Continue my board':'Create my board'}</button></div></section>
-<div class="foot"><span>Free to use · No sign-up</span><span>Wallpaper & print</span></div>`}
+<div class="foot"><span>Free to create · ₹49 to download</span><span>Wallpaper & print</span></div>`}
 function bottom(back,content){return `<footer class="bottom"><button class="outline" data-step="${back}">Back</button><div class="bottomright">${content}</div></footer>`}
 function header(title,sub,extra=''){return `<div class="topline"><div><h1>${title}</h1><p>${sub}</p></div>${extra}</div>`}
 function topicList(){
@@ -187,24 +188,15 @@ function swatches(){
  })
 }
 function editor(){return `<section class="screen">${header('make it yours.',state.photos.length?'Drag the title left or right. Tap a photo to edit its caption or crop.':'Add photos anytime from Collect.')}<div class="editor"><aside class="controls">
-<div class="collageFields">${state.photos.length?'<details><summary>Photos & captions ('+state.photos.length+')</summary>'+tray()+'</details>':''}<div class="field"><label>Board style</label><div class="templates">${templates.map(([id,t,d])=>`<button class="template ${state.template===id?'active':''}" data-template="${id}"><span class="template-thumb"><img src="preview-${id}.webp" alt=""></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div></div>${options()}<div class="field"><label for="title">Board title</label><input type="text" id="title" maxlength="65" value="${esc(state.title)}"></div><div class="field"><label for="word">Word or phrase of the year</label><input type="text" id="word" maxlength="90" value="${esc(state.word)}" placeholder="e.g. Becoming"></div><div class="field"><label><input id="labels" type="checkbox" ${state.labels?'checked':''}> ${state.photos.length?"Show captions":"Show aspirations"}</label></div><button class="outline" data-shuffle>Remix layout</button></aside><div><div class="formatbar">${Object.keys(formats).map(f=>`<button class="chip ${state.format===f?'active':''}" data-format="${f}">${f}</button>`).join('')}</div><div class="previewarea"><canvas id="board" aria-label="Vision board preview"></canvas></div><div class="titlePosition"><label for="titleShift">Title position</label><input type="range" id="titleShift" min="-12" max="12" step="0.25" value="${state.titleShift}"><button type="button" data-home-title>Reset</button></div><div class="boardTools"><button data-step="2">Edit photos</button><button data-full disabled>Full preview</button></div><div class="exportpanel"><p>${formats[state.format].w} × ${formats[state.format].h} pixels · ${formats[state.format].pt?'300 DPI print size':'Wallpaper'}</p></div><p class="note">Use high-resolution uploads for sharper prints.</p></div></div></section>${bottom(2,`<button class="outline" data-export="pdf" ${uploading?'disabled':''}>Download PDF</button><button class="primary" data-export="png" ${uploading?'disabled':''}> ${device==='apple'?'Save to Photos':'Save image'}</button>`)}`}
+<div class="collageFields">${state.photos.length?'<details><summary>Photos & captions ('+state.photos.length+')</summary>'+tray()+'</details>':''}<div class="field"><label>Board style</label><div class="templates">${templates.map(([id,t,d])=>`<button class="template ${state.template===id?'active':''}" data-template="${id}"><span class="template-thumb"><img src="preview-${id}.webp" alt=""></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div></div>${options()}<div class="field"><label for="title">Board title</label><input type="text" id="title" maxlength="65" value="${esc(state.title)}"></div><div class="field"><label for="word">Word or phrase of the year</label><input type="text" id="word" maxlength="90" value="${esc(state.word)}" placeholder="e.g. Becoming"></div><div class="field"><label><input id="labels" type="checkbox" ${state.labels?'checked':''}> ${state.photos.length?"Show captions":"Show aspirations"}</label></div><button class="outline" data-shuffle>Remix layout</button></aside><div><div class="formatbar">${Object.keys(formats).map(f=>`<button class="chip ${state.format===f?'active':''}" data-format="${f}">${f}</button>`).join('')}</div><div class="previewarea"><canvas id="board" aria-label="Vision board preview"></canvas></div><div class="titlePosition"><label for="titleShift">Title position</label><input type="range" id="titleShift" min="-12" max="12" step="0.25" value="${state.titleShift}"><button type="button" data-home-title>Reset</button></div><div class="boardTools"><button data-step="2">Edit photos</button><button data-full disabled>Full preview</button></div><div class="exportpanel"><p>${formats[state.format].w} × ${formats[state.format].h} pixels · ${formats[state.format].pt?'300 DPI print size':'Wallpaper'}</p></div><p class="note">₹49 per photo set, including all sizes and repeat downloads.</p></div></div></section>${bottom(2,`<button class="outline" data-export="pdf" ${uploading?'disabled':''}>Download PDF</button><button class="primary" data-export="png" ${uploading?'disabled':''}> ${device==='apple'?'Save to Photos':'Save image'}</button>`)}`}
 function theme(){return boardTheme(state.template)}
 const imageCache=new Map();
 function loadImage(p){
 if(imageCache.has(p.id))return imageCache.get(p.id);let promise=new Promise((resolve,reject)=>{let i=new Image();if(p.type==='unsplash')i.crossOrigin='anonymous';i.onload=()=>resolve(i);i.onerror=()=>{imageCache.delete(p.id);reject(Error('Could not load '+p.label))};i.src=p.preview||p.src});imageCache.set(p.id,promise);return promise}
-async function fullPhoto(p){
- const image=new Image();
- if(p.type==='unsplash')image.crossOrigin='anonymous';
- image.src=p.src;
- await image.decode();
- if(!globalThis.createImageBitmap)return image;
- try{return await createImageBitmap(image)}finally{image.removeAttribute('src')}
-}
-async function draw(canvas,W,H,full=false){
+async function draw(canvas,W,H){
  const snapshot={...state,photos:state.photos.map(p=>({...p})),goals:[...state.goals]};
  canvas.width=W;canvas.height=H;
  await fontsReady.catch(()=>toast('Some fonts could not load. Using device fonts.'));
- if(full)return renderSequential(canvas.getContext("2d"),W,H,snapshot,fullPhoto);
  const loaded=await Promise.all(snapshot.photos.map(p=>loadImage(p)));
  return renderCollage(canvas.getContext('2d'),W,H,snapshot,loaded);
 }
@@ -234,12 +226,16 @@ function download(blob,extension,name,year){
  a.href=url;a.download=filename;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
-function pdfBlob(jpeg,w,h,pw,ph){const enc=new TextEncoder(),parts=[],offsets=[0];let len=0;const add=x=>{let b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};add('%PDF-1.4\n');function obj(n,body){offsets[n]=len;add(n+' 0 obj\n');add(body);add('\nendobj\n')}obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);offsets[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);add(jpeg);add('\nendstream\nendobj\n');let content=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;obj(5,`<< /Length ${enc.encode(content).length} >>\nstream\n${content}\nendstream`);let start=len;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
-async function exportBoard(type){if(!state.photos.length)return go(2);if(exporting||uploading)return;exporting=true;const name=state.format,year=state.year;
- document.querySelectorAll('[data-export]').forEach(b=>b.disabled=true);try{toast('Preparing your high-resolution board…');let f=formats[state.format],canvas=document.createElement('canvas');await draw(canvas,f.w,f.h,true);let blob=await new Promise(resolve=>canvas.toBlob(resolve,type==='pdf'?'image/jpeg':'image/png',.96));if(!blob)throw Error('Export failed');if(type==='pdf'){let pt=f.pt||[f.w*72/300,f.h*72/300];blob=pdfBlob(new Uint8Array(await blob.arrayBuffer()),f.w,f.h,...pt)}canvas.width=canvas.height=1;
- download(blob,type,name,year);
+async function exportBoard(type){if(!state.photos.length)return go(2);if(exporting||uploading)return;exporting=true;const snapshot={...state,photos:state.photos.map(p=>({...p})),goals:[...state.goals]};
+ const name=snapshot.format,year=snapshot.year;
+ document.querySelectorAll('[data-export]').forEach(b=>b.disabled=true);try{
+ const createFile=await unlock(snapshot);
+ if(!createFile)return;
+ toast('Preparing your high-resolution board…');
+ await fontsReady.catch(()=>{});
+ const blob=await createFile(type,snapshot,formats,renderSequential); download(blob,type,name,year);
  if(type==='png'&&device!=='desktop')document.querySelector('#toast').style.display='none';
- else toast(name+' '+type.toUpperCase()+' ready. Your board is still editable.')}catch(e){toast('Could not export. Try removing unavailable images.');console.error(e)}finally{exporting=false;document.querySelectorAll('[data-export]').forEach(b=>b.disabled=false)}}
+ else toast(name+' '+type.toUpperCase()+' ready. Your board is still editable.')}catch(e){toast('Export failed. Keep your photos and retry without paying again.');console.error(e)}finally{exporting=false;document.querySelectorAll('[data-export]').forEach(b=>b.disabled=false)}}
 function toggleGoal(text){let i=state.goals.findIndex(g=>g.text===text);if(i>=0){state.goals.splice(i,1);state.photos.forEach(p=>{if(p.caption===text)p.caption=''})}else state.goals.push({id:uid(),text,cat:category});save();render()}
 async function search(q){const seq=++searchSeq;busy=false;query=q;remote=[];if(configured&&q.trim()){busy=true;render();try{const results=await searchUnsplash(q);if(seq!==searchSeq)return;remote=results}catch(e){toast('Live search unavailable. Showing curated samples.')}finally{if(seq===searchSeq)busy=false}}render()}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -454,3 +450,4 @@ try{db=await openDB();let saved=await getSaved();if(saved&&Array.isArray(saved.p
 
 history.replaceState({screen:state.step},'');window.addEventListener('popstate',e=>{info.close();go(e.state?.screen||0,false)});window.addEventListener('pagehide',flushDraft);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDraft()});
+

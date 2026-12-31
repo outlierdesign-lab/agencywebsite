@@ -1,0 +1,15 @@
+async function fullPhoto(p){
+ const image=new Image();
+ if(p.type==='unsplash')image.crossOrigin='anonymous';
+ image.src=p.src;
+ await image.decode();
+ if(!globalThis.createImageBitmap)return image;
+ try{return await createImageBitmap(image)}finally{image.removeAttribute('src')}
+}
+function pdfBlob(jpeg,w,h,pw,ph){const enc=new TextEncoder(),parts=[],offsets=[0];let len=0;const add=x=>{let b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};add('%PDF-1.4\n');function obj(n,body){offsets[n]=len;add(n+' 0 obj\n');add(body);add('\nendobj\n')}obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);offsets[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);add(jpeg);add('\nendstream\nendobj\n');let content=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;obj(5,`<< /Length ${enc.encode(content).length} >>\nstream\n${content}\nendstream`);let start=len;add('xref\n0 6\n0000000000 65535 f \n');for(let i=1;i<=5;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${start}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+export async function createFile(type,state,formats,renderSequential){
+ let f=formats[state.format],canvas=document.createElement('canvas');canvas.width=f.w;canvas.height=f.h;
+ await renderSequential(canvas.getContext('2d'),f.w,f.h,state,fullPhoto);let blob=await new Promise(resolve=>canvas.toBlob(resolve,type==='pdf'?'image/jpeg':'image/png',.96));if(!blob)throw Error('Export failed');if(type==='pdf'){let pt=f.pt||[f.w*72/300,f.h*72/300];blob=pdfBlob(new Uint8Array(await blob.arrayBuffer()),f.w,f.h,...pt)}canvas.width=canvas.height=1;
+
+ return blob
+}
