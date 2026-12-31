@@ -1,4 +1,4 @@
-export const patterns=['Plain','Paper','Dots','Lines','Grid','Stripes','Brush','Gingham','Linen'];
+export const patterns=['Paper','Dots','Grid','Stripes','Brush','Linen'];
 export function paint(ctx,w,h,kind,base,ink){
  ctx.save();
  ctx.fillStyle=base;ctx.fillRect(0,0,w,h);

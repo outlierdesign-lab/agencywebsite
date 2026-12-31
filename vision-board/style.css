@@ -323,3 +323,8 @@ summary{cursor:pointer;padding:12px 0}
 .imageSave .primary{display:flex;justify-content:center;align-items:center;min-height:46px;width:100%;font-size:16px}
 .imageSave [hidden]{display:none}
 .imageSave .note{margin:5px 0}
+
+#board{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.titlePosition{display:flex;align-items:center;gap:14px;font-size:14px;margin:4px 0}
+.editor .titlePosition #titleShift{flex:1;min-width:0;width:auto;accent-color:var(--blue);height:36px;cursor:ew-resize;border:none;padding:0;background:transparent}
+.titlePosition button{padding:8px 0;text-decoration:underline;text-underline-offset:3px}

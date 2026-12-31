@@ -1,9 +1,9 @@
 import {mobileKind,saveImagePanel} from './save-image.js';
 const device=mobileKind(navigator);
 import {createLibrary} from './matches.js';
-import {patterns,paint,colours} from './paper.js';
-import {faceName} from './collage.js';
-import {renderSequential,renderCollage, boardTheme} from './collage.js';
+import {patterns,paint,colours} from './paper.js?v=6';
+import {faceName} from './collage.js?v=6';
+import {renderSequential,renderCollage, boardTheme} from './collage.js?v=6';
 import {searchUnsplash, trackSelection, configured} from './unsplash.js';
 const categories={
 'Career & business':['Start my own business','Get my dream job','Build a personal brand','Work remotely','Get promoted','Build a creative studio'],
@@ -29,7 +29,7 @@ for(const [label,tags,index,source] of [["Training run","run race running marath
 const library=createLibrary(categories,samples);
 const formats={'Phone':{w:1440,h:3200},'Tablet portrait':{w:2048,h:2732},'Tablet landscape':{w:2732,h:2048},'Desktop':{w:3840,h:2160},'Desktop 16:10':{w:3840,h:2400},'A4 print':{w:2480,h:3508,pt:[595.28,841.89]},'A3 print':{w:3508,h:4961,pt:[841.89,1190.55]}};
 const app=document.querySelector('#app'), upload=document.querySelector('#upload');
-const defaultState=()=>({step:0,year:2027,goals:[],photos:[],template:'editorial',title:'my vision',word:'',format:device==='desktop'?'Desktop':innerWidth>=720?'Tablet portrait':'Phone',labels:true,color:'',ink:'#777d50',pattern:'Plain',face:'',shuffle:0});
+const defaultState=()=>({step:0,year:2027,goals:[],photos:[],template:'editorial',title:'my vision',word:'',format:device==='desktop'?'Desktop':innerWidth>=720?'Tablet portrait':'Phone',labels:true,color:'',ink:'#777d50',pattern:'Paper',titleShift:0,face:'',shuffle:0});
 let state=defaultState(),category=cats[0],imageCategory='personal',query='',remote=[],busy=false,editingPhoto=null,db=null,renderId=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID?.()||Date.now()+Math.random().toString(36);
@@ -186,8 +186,8 @@ function swatches(){
  ctx.save();ctx.scale(z,z);paint(ctx,180,72,k,state.color||theme().bg,state.ink);ctx.restore()
  })
 }
-function editor(){return `<section class="screen">${header('make it yours.',state.photos.length?'Tap any photo on the board to edit its caption and crop.':'Add photos anytime from Collect.')}<div class="editor"><aside class="controls">
-<div class="collageFields">${state.photos.length?'<details><summary>Photos & captions ('+state.photos.length+')</summary>'+tray()+'</details>':''}<div class="field"><label>Board style</label><div class="templates">${templates.map(([id,t,d])=>`<button class="template ${state.template===id?'active':''}" data-template="${id}"><span class="template-thumb"><img src="preview-${id}.webp" alt=""></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div></div>${options()}<div class="field"><label for="title">Board title</label><input type="text" id="title" maxlength="65" value="${esc(state.title)}"></div><div class="field"><label for="word">Word or phrase of the year</label><input type="text" id="word" maxlength="90" value="${esc(state.word)}" placeholder="e.g. Becoming"></div><div class="field"><label><input id="labels" type="checkbox" ${state.labels?'checked':''}> ${state.photos.length?"Show captions":"Show aspirations"}</label></div><button class="outline" data-shuffle>Remix layout</button></aside><div><div class="formatbar">${Object.keys(formats).map(f=>`<button class="chip ${state.format===f?'active':''}" data-format="${f}">${f}</button>`).join('')}</div><div class="previewarea"><canvas id="board" aria-label="Vision board preview"></canvas></div><div class="boardTools"><button data-step="2">Edit photos</button><button data-full disabled>Full preview</button></div><div class="exportpanel"><p>${formats[state.format].w} × ${formats[state.format].h} pixels · ${formats[state.format].pt?'300 DPI print size':'Wallpaper'}</p></div><p class="note">Use high-resolution uploads for sharper prints.</p></div></div></section>${bottom(2,`<button class="outline" data-export="pdf" ${uploading?'disabled':''}>Download PDF</button><button class="primary" data-export="png" ${uploading?'disabled':''}> ${device==='apple'?'Save to Photos':'Save image'}</button>`)}`}
+function editor(){return `<section class="screen">${header('make it yours.',state.photos.length?'Drag the title left or right. Tap a photo to edit its caption or crop.':'Add photos anytime from Collect.')}<div class="editor"><aside class="controls">
+<div class="collageFields">${state.photos.length?'<details><summary>Photos & captions ('+state.photos.length+')</summary>'+tray()+'</details>':''}<div class="field"><label>Board style</label><div class="templates">${templates.map(([id,t,d])=>`<button class="template ${state.template===id?'active':''}" data-template="${id}"><span class="template-thumb"><img src="preview-${id}.webp" alt=""></span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div></div></div>${options()}<div class="field"><label for="title">Board title</label><input type="text" id="title" maxlength="65" value="${esc(state.title)}"></div><div class="field"><label for="word">Word or phrase of the year</label><input type="text" id="word" maxlength="90" value="${esc(state.word)}" placeholder="e.g. Becoming"></div><div class="field"><label><input id="labels" type="checkbox" ${state.labels?'checked':''}> ${state.photos.length?"Show captions":"Show aspirations"}</label></div><button class="outline" data-shuffle>Remix layout</button></aside><div><div class="formatbar">${Object.keys(formats).map(f=>`<button class="chip ${state.format===f?'active':''}" data-format="${f}">${f}</button>`).join('')}</div><div class="previewarea"><canvas id="board" aria-label="Vision board preview"></canvas></div><div class="titlePosition"><label for="titleShift">Title position</label><input type="range" id="titleShift" min="-12" max="12" step="0.25" value="${state.titleShift}"><button type="button" data-home-title>Reset</button></div><div class="boardTools"><button data-step="2">Edit photos</button><button data-full disabled>Full preview</button></div><div class="exportpanel"><p>${formats[state.format].w} × ${formats[state.format].h} pixels · ${formats[state.format].pt?'300 DPI print size':'Wallpaper'}</p></div><p class="note">Use high-resolution uploads for sharper prints.</p></div></div></section>${bottom(2,`<button class="outline" data-export="pdf" ${uploading?'disabled':''}>Download PDF</button><button class="primary" data-export="png" ${uploading?'disabled':''}> ${device==='apple'?'Save to Photos':'Save image'}</button>`)}`}
 function theme(){return boardTheme(state.template)}
 const imageCache=new Map();
 function loadImage(p){
@@ -219,7 +219,7 @@ async function paintPreview(){
  let layout=await draw(temp,Math.round(w*factor),Math.round(h*factor));
  if(id!==renderId||!canvas.isConnected)return;
  canvas.width=temp.width;canvas.height=temp.height;canvas.getContext('2d').drawImage(temp,0,0);
- canvas.layout=layout;canvas.onclick=boardClick;
+ canvas.layout=layout;bindTitle(canvas);syncPosition(canvas);
  }catch(e){if(canvas.isConnected&&id===renderId){canvas.layout=null;document.querySelector('.previewarea').innerHTML='<p>One of your photos could not load. Go back to Collect to replace it.</p>';toast(e.message)}}
  finally{temp.width=temp.height=1;if(id===renderId){canvas.removeAttribute('aria-busy');const button=app.querySelector('[data-full]');if(button)button.disabled=!canvas.layout}}
 }
@@ -345,6 +345,49 @@ function commitPhoto(form,offset=0){
  if(offset&&state.photos[j])[state.photos[i],state.photos[j]]=[state.photos[j],p];
  info.close();save();render();if(offset)openEdit(p.id)
 }
+function syncPosition(c){
+ const slider=document.querySelector('#titleShift'),bounds=c.layout;
+ if(!slider||!bounds)return;
+ slider.min=bounds.minShift;slider.max=bounds.maxShift;
+ slider.value=bounds.shift;
+ slider.setAttribute('aria-valuetext',bounds.shift?Math.abs(bounds.shift)+'% '+(bounds.shift<0?'left':'right'):'Original position');
+}
+function moveTitle(c,value){
+ const layout=c?.layout;
+ if(!layout)return;
+ state.titleShift=Math.max(layout.minShift,Math.min(layout.maxShift,Math.round(value*4)/4));
+ layout.shift=state.titleShift;
+ syncPosition(c);drawPreview();save()
+}
+function bindTitle(c){
+ if(c.onclick)return;
+ const slider=document.querySelector('#titleShift');
+ slider.oninput=()=>moveTitle(c,Number(slider.value));
+ document.querySelector('[data-home-title]').onclick=()=>moveTitle(c,0);
+ let drag=null,moved=false;
+ const over=e=>{
+   const a=c.layout.overlayTitle,r=c.getBoundingClientRect();
+   const x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;
+   return a&&x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.h
+ };
+ c.onpointerdown=e=>{
+   moved=false;
+   if(!e.isPrimary||e.button!==0||!over(e))return;
+   drag={id:e.pointerId,x:e.clientX,start:c.layout.shift,width:c.getBoundingClientRect().width};
+   c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'
+ };
+ c.onpointermove=e=>{
+   if(!drag){c.style.cursor=over(e)?'grab':'pointer';return}
+   if(e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.x;
+   if(!moved&&Math.abs(dx)<3)return;
+   moved=true;moveTitle(c,drag.start+100*dx/drag.width)
+ };
+ c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{
+   if(drag?.id===e.pointerId){drag=null;c.style.cursor='pointer'}
+ };
+ c.onclick=e=>{if(!moved)boardClick(e)}
+}
 function boardClick(e){
 
  let c=e.target;if(!c.layout)return;
@@ -407,7 +450,7 @@ for(const name of ['dragover','drop'])document.addEventListener(name,e=>{
  e.preventDefault();if(name==='drop'&&state.step===2&&!info.open)addFiles([...e.dataTransfer.files])
 })
 
-try{db=await openDB();let saved=await getSaved();if(saved&&Array.isArray(saved.photos)&&Array.isArray(saved.goals)&&Object.hasOwn(formats,saved.format)&&[0,1,2,3].includes(saved.step)){state={...defaultState(),...saved};category=cats.includes(state.topic)?state.topic:cats[0];state.photos=state.photos.map(p=>p.type==='sample'?(samples[p.index]?{...p,...samples[p.index]}:null):p).filter(Boolean);delete state.poster;if(state.step===3&&!state.photos.length)state.step=2;for(const p of state.photos)if(p.caption===undefined)p.caption=suggested(p)}}catch{db=null;storageError()}render();
+try{db=await openDB();let saved=await getSaved();if(saved&&Array.isArray(saved.photos)&&Array.isArray(saved.goals)&&Object.hasOwn(formats,saved.format)&&[0,1,2,3].includes(saved.step)){state={...defaultState(),...saved};if(!patterns.includes(state.pattern))state.pattern='Paper';category=cats.includes(state.topic)?state.topic:cats[0];state.photos=state.photos.map(p=>p.type==='sample'?(samples[p.index]?{...p,...samples[p.index]}:null):p).filter(Boolean);delete state.poster;if(state.step===3&&!state.photos.length)state.step=2;for(const p of state.photos)if(p.caption===undefined)p.caption=suggested(p)}}catch{db=null;storageError()}render();
 
 history.replaceState({screen:state.step},'');window.addEventListener('popstate',e=>{info.close();go(e.state?.screen||0,false)});window.addEventListener('pagehide',flushDraft);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDraft()});

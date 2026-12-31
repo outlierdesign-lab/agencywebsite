@@ -1,4 +1,4 @@
-import {paint} from './paper.js';
+import {paint} from './paper.js?v=6';
 // All coordinates are generated from the chosen aspect ratio; the same renderer
 // drives previews and exports. No external imagery or fonts are required.
 const palettes={
@@ -161,10 +161,23 @@ export async function renderSequential(ctx,W,H,state,load){
  }
  return step.value
 }
+// Reuse a single background while dragging. Never allocate a second print-size canvas.
+let previewPaper;
+function background(ctx,w,h,kind,base,ink){
+ if(Math.max(w,h)!==1600||typeof document==='undefined')return paint(ctx,w,h,kind,base,ink);
+ const key=[w,h,kind,base,ink].join(':');
+ if(previewPaper?.key!==key){
+   const canvas=previewPaper?.canvas||document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   paint(canvas.getContext('2d'),w,h,kind,base,ink);
+   previewPaper={key,canvas}
+ }
+ ctx.drawImage(previewPaper.canvas,0,0)
+}
 function* paintSteps(ctx,W,H,state){
  const style=state.template||'editorial',t=boardTheme(style),scale=Math.min(W,H),seed=state.shuffle||0,bg=state.color||t.bg;
  const patterned=state.pattern&&state.pattern!=='Plain';
- paint(ctx,W,H,state.pattern,bg,state.ink||'#777d50');
+ background(ctx,W,H,state.pattern,bg,state.ink||'#777d50');
  if(!state.photos?.length)throw Error('Add a photo to create your board.');
  let photos=(state.photos||[]).map((p,i)=>({kind:'photo',p,weight:1,index:i}));
  if(photos.length){let n=seed%photos.length;photos=[...photos.slice(n),...photos.slice(0,n)];photos.forEach((p,i)=>p.weight=[1.25,.82,1.08,.91,1.17][(i+seed)%5])}
@@ -206,12 +219,16 @@ function* paintSteps(ctx,W,H,state){
    let cell=inset(area,g/2);
    if(item.kind==='photo')printPhoto(ctx,cell,{...item,img:yield item.index},t,scale,style,seed,i);
    else if(item.kind==='title'){
-     if(layered){let extra=Math.min(scale*.012,cell.w*.03,cell.h*.03);cell=rect(cell.x-extra,cell.y-extra,cell.w+2*extra,cell.h+2*extra);ctx.save();ctx.shadowColor='rgba(32,28,18,.22)';ctx.shadowBlur=scale*.01;ctx.shadowOffsetY=scale*.004;ctx.fillStyle=bg;ctx.fillRect(cell.x,cell.y,cell.w,cell.h);ctx.restore()}
-     titleCard(ctx,cell,state,style,t,scale)
+     const extra=layered?Math.min(scale*.012,cell.w*.03,cell.h*.03):0;
+     overlayTitle=rect(cell.x-extra,cell.y-extra,cell.w+2*extra,cell.h+2*extra);
    }
    else noteCard(ctx,cell,item,style,t,scale,state)
  }
- if(overlayTitle){ctx.save();ctx.shadowColor='rgba(25,24,19,.28)';ctx.shadowBlur=scale*.014;ctx.shadowOffsetY=scale*.006;ctx.fillStyle=bg;ctx.fillRect(overlayTitle.x,overlayTitle.y,overlayTitle.w,overlayTitle.h);ctx.restore();titleCard(ctx,overlayTitle,state,style,t,scale)}
+ // Keep the title within the board at every resolution.
+ const minShift=Math.max(-12,Math.ceil(-400*overlayTitle.x/W)/4);
+ const maxShift=Math.min(12,Math.floor(400*(W-overlayTitle.x-overlayTitle.w)/W)/4);
+ const shift=Math.min(maxShift,Math.max(minShift,Number(state.titleShift)||0));
+ overlayTitle.x+=W*shift/100;
  const hits=[];
  for(const {item,r:area} of out){
    if(item.kind!=='photo')continue;
@@ -240,5 +257,7 @@ function* paintSteps(ctx,W,H,state){
    else{ctx.textAlign='center';textBlock(ctx,fit,0,0)}ctx.restore();
  }
  if(style==='scrap'&&!state.pattern)tinyGrain(ctx,W,H,seed+9);
- return {hits,overlayTitle}
+ if(layered||shift){ctx.save();ctx.shadowColor='rgba(25,24,19,.28)';ctx.shadowBlur=scale*.014;ctx.shadowOffsetY=scale*.006;ctx.fillStyle=bg;ctx.fillRect(overlayTitle.x,overlayTitle.y,overlayTitle.w,overlayTitle.h);ctx.restore()}
+ titleCard(ctx,overlayTitle,state,style,t,scale);
+ return {hits,overlayTitle,minShift,maxShift,shift}
 }
